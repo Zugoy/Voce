@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uma Jornada Especial 💝</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            overflow: hidden;
+            background: #000;
+            user-select: none;
+        }
+
+        #game-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #scene {
+            flex: 1;
+            position: relative;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            transition: opacity 0.5s ease;
+            overflow: hidden;
+        }
+
+        /* Imagem de fundo do cenário */
+        #scene-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            z-index: 1;
+        }
+
+        /* Overlay escuro */
+        #scene-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.15);
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* Controles de navegação */
+        #controls {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 30;
+        }
+
+        .arrow-btn {
+            background: rgba(255, 255, 255, 0.95);
+            border: 4px solid #333;
+            width: 70px;
+            height: 70px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        .arrow-btn:hover:not(:disabled) {
+            background: #fff;
+            transform: scale(1.15);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+        }
+
+        .arrow-btn:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        .arrow-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            background: rgba(100, 100, 100, 0.5);
+        }
+
+        /* Indicador de bloqueio */
+        .arrow-btn.locked::after {
+            content: '🔒';
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            font-size: 20px;
+        }
+
+        /* Mensagem de encontro */
+        #encounter-message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            border: 4px solid #FFD700;
+            border-radius: 20px;
+            padding: 40px 60px;
+            z-index: 50;
+            display: none;
+            text-align: center;
+            animation: popIn 0.5s ease;
+            cursor: pointer;
+        }
+
+        #encounter-message.active {
+            display: block;
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: translate(-50%, -50%) scale(0);
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        #encounter-message h2 {
+            color: #FFD700;
+            font-size: 36px;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.7);
+        }
+
+        #encounter-message p {
+            color: #fff;
+            font-size: 20px;
+            animation: blink 1s ease-in-out infinite;
+        }
+
+        /* Caixa de diálogo estilo RPG */
+        #dialogue-box {
+            position: absolute;
+            bottom: 90px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 85%;
+            max-width: 900px;
+            background: rgba(0, 0, 0, 0.75);
+            border: 4px solid #fff;
+            border-radius: 15px;
+            padding: 20px 30px;
+            min-height: 140px;
+            max-height: 200px;
+            display: none;
+            z-index: 40;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+        }
+
+        #dialogue-box.active {
+            display: block;
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%);
+            }
+            to {
+                transform: translateY(0);
+            }
+        }
+
+        .dialogue-content {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            height: 100%;
+        }
+
+        .character-portrait {
+            width: 100px;
+            height: 100px;
+            border-radius: 10px;
+            border: 3px solid #fff;
+            object-fit: cover;
+            flex-shrink: 0;
+            background: #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 70px;
+        }
+
+        .character-portrait img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 7px;
+        }
+
+        .dialogue-text {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .dialogue-text p {
+            color: #fff;
+            font-size: 18px;
+            line-height: 1.5;
+            margin-bottom: 10px;
+            overflow-y: auto;
+            max-height: 140px;
+            padding-right: 10px;
+            scroll-behavior: smooth;
+        }
+        
+        /* Estiliza a scrollbar */
+        .dialogue-text p::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .dialogue-text p::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+        
+        .dialogue-text p::-webkit-scrollbar-thumb {
+            background: rgba(255, 215, 0, 0.5);
+            border-radius: 4px;
+        }
+        
+        .dialogue-text p::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 215, 0, 0.8);
+        }
+
+        .dialogue-continue {
+            color: #FFD700;
+            font-size: 14px;
+            text-align: right;
+            margin-top: 5px;
+            animation: blink 1s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* Narração (texto sem personagem) */
+        #dialogue-box.narration .character-portrait {
+            display: none;
+        }
+
+        #dialogue-box.narration .dialogue-text {
+            text-align: center;
+            justify-content: center;
+        }
+
+        #dialogue-box.narration .dialogue-text p {
+            font-size: 20px;
+        }
+
+        /* Indicador de progresso */
+        #progress {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 18px;
+            z-index: 30;
+            border: 2px solid #FFD700;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        /* Título inicial */
+        #title-screen {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 20;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 50px 70px;
+            border-radius: 30px;
+            border: 4px solid #FFD700;
+        }
+
+        #title-screen h1 {
+            color: #FFD700;
+            font-size: 56px;
+            text-shadow: 3px 3px 10px rgba(0,0,0,0.9);
+            margin-bottom: 25px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        #title-screen p {
+            color: #fff;
+            font-size: 22px;
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.7);
+        }
+
+        /* Mensagem de desbloqueio */
+        #unlock-message {
+            position: absolute;
+            top: 30%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            border: 4px solid #00ff00;
+            border-radius: 20px;
+            padding: 30px 50px;
+            z-index: 25;
+            display: none;
+            text-align: center;
+            animation: bounceIn 0.6s ease;
+        }
+
+        #unlock-message.active {
+            display: block;
+        }
+
+        @keyframes bounceIn {
+            0% {
+                transform: translateX(-50%) scale(0);
+            }
+            50% {
+                transform: translateX(-50%) scale(1.1);
+            }
+            100% {
+                transform: translateX(-50%) scale(1);
+            }
+        }
+
+        #unlock-message h3 {
+            color: #00ff00;
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        #unlock-message p {
+            color: #fff;
+            font-size: 18px;
+        }
+
+        /* Fade final */
+        .fade-out {
+            animation: fadeOut 2s ease forwards;
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+            }
+        }
+
+        /* Responsivo */
+        @media (max-width: 768px) {
+            #title-screen h1 { font-size: 40px; }
+            #title-screen p { font-size: 18px; }
+            .dialogue-text p { font-size: 16px; }
+            .character-portrait { width: 80px; height: 80px; }
+            .arrow-btn { width: 60px; height: 60px; font-size: 30px; }
+            #dialogue-box { 
+                width: 90%; 
+                bottom: 80px;
+                padding: 15px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <!-- Cenário -->
+        <div id="scene">
+            <img id="scene-background" src="" alt="Cenário">
+            <div id="scene-overlay"></div>
+        </div>
+
+        <!-- Título inicial -->
+        <div id="title-screen">
+            <h1>💝 Uma Jornada Especial 💝</h1>
+            <p>Use as setas para explorar ➡️⬅️</p>
+            <p style="margin-top: 15px; font-size: 16px; color: #FFD700;">🔒 O castelo será desbloqueado após conversar com ambos os lados</p>
+        </div>
+
+        <!-- Mensagem de encontro -->
+        <div id="encounter-message">
+            <h2>✨ Você encontrou alguém! ✨</h2>
+            <p>👆 Clique na tela para iniciar o diálogo</p>
+        </div>
+
+        <!-- Mensagem de desbloqueio -->
+        <div id="unlock-message">
+            <h3>🎉 Castelo Desbloqueado! 🎉</h3>
+            <p>Você conversou com todos! Agora pode entrar no castelo.</p>
+        </div>
+
+        <!-- Indicador de progresso -->
+        <div id="progress">Explore os cenários!</div>
+
+        <!-- Controles -->
+        <div id="controls">
+            <button class="arrow-btn" id="btn-left" onclick="goLeft()">⬅️</button>
+            <button class="arrow-btn locked" id="btn-forward" onclick="goForward()" disabled>⬆️</button>
+            <button class="arrow-btn" id="btn-right" onclick="goRight()">➡️</button>
+        </div>
+
+        <!-- Caixa de diálogo -->
+        <div id="dialogue-box">
+            <div class="dialogue-content">
+                <div class="character-portrait" id="character-portrait">
+                    <img id="character-img" src="" alt="Personagem">
+                </div>
+                <div class="dialogue-text">
+                    <p id="dialogue-text-content"></p>
+                    <div class="dialogue-continue" id="dialogue-continue-text">▼ Clique para continuar</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Áudio do castelo -->
+        <audio id="castle-music" loop>
+            <source src="msc.mp3" type="audio/mpeg">
+        </audio>
+    </div>
+
+    <script>
+        // ============================================
+        // CONFIGURAÇÃO DAS IMAGENS
+        // ============================================
+        // Coloque todas as suas imagens na mesma pasta do HTML
+        
+        const IMAGES = {
+            // Cenários (cenario1.jpg, cenario2.jpg, cenario3.jpg)
+            scenarioCenter: 'cenario1.png',      // Cenário inicial (centro)
+            scenarioLeft: 'cenario2.png',        // Cenário da esquerda
+            scenarioRight: 'cenario3.png',       // Cenário da direita
+            scenarioCastle: 'cenario4.png',      // Dentro do castelo
+            
+            // Rostos dos personagens (rosto1.jpg, rosto2.jpg)
+            characterLeft: 'rosto1.png',         // Personagem da esquerda
+            characterRight: 'rosto2.png',        // Personagem da direita
+            characterCastle: 'rosto3.png'        // Personagem do castelo
+        };
+
+        // ============================================
+        // CONFIGURAÇÃO DOS DIÁLOGOS
+        // ============================================
+        
+        const DIALOGUES = {
+            left: [
+                "Lalalala... *O sapo estaria dando um mijão na beira do rio, quando de repente avista você.* Olá visitante! Percebi sua ilustre presença de longe, e até pensei que você fosse um tipo de elfo, ou coisa do tipo! Você veio reluzindo, achei que eu estava alucinando.",
+                "Hã? Você não sabe pra onde ir? Bem, todos nós procuramos pra ir em algum canto, certo? E você, acho que seu caminho é nos céus! Porquê?",
+                "Porque eu consigo perceber almas, e sei que a sua é tão bonita que acho que teriam maus entrosados querendo roubar ela. Deixe eu adivinhar... você também tende a passar por dias pesados, não é?",
+                "Você é uma pessoa que faz tudo e um pouco mais. É de se imaginar que você passe por tanto, geralmente o muito positivo pode atrair até o negativo, mas lembre-se que nada disso pode retirar todo o seu esplendor.",
+                "E nem mesmo aquele outro bicho esquisito, que inclusive eu gostaria que você tomasse cuidado com ele, entendeu? Ele é traiçoeiro! E muito!",
+                "*O sapo dá um tchauzinho e volta para o rio* Até logo, visitante especial! Cuide-se por aí!"
+            ],
+            
+            right: [
+                "Oi! O que faz perdida aqui? Ah, já sei. Você está buscando pelo seu trono não é? Hmmm....",
+                "Você realmente não parece uma plebeia! Na verdade acho que você deveria ser guardada num potinho. É, exatamente, você deve ser tipo um tesouro perdido que a realeza real deixou de lado! Isso não está certo.",
+                "Creio que eu tenha que sequestrar você, mocinha. Porquê? Oras, algo de tamanho valor como você não poderia estar zanzando aí livremente pelos pátios reais! E se eu tiver você...",
+                "Eu vou ter tudo! Hahahahahaha.",
+                "Ei... espere, VOLTE aqui! *O bicho feio tentou lhe alcançar, mas ele foi muito lento e você mais rápida, e você volta de onde veio.*",
+                "*O bicho fica lá parado cansado sem poder se mover* Poxa... eu queria tanto aquela raridade, quem sabe da próxima vez eu não a pego!"
+            ],
+            
+            // Narração introdutória do castelo (SEM personagem)
+            castleNarration: [
+                "Você adentrou ao lugar. Talvez fosse um lugar que sempre esperou por você, já que é possível nele observar um misto de quietude e requintidade.",
+                "E aqui, você pode se sentir um pouco mais em paz, longe dos perigos e de todas as dificuldades que lá fora você passa. Está tudo bem em entrar e esquecer um pouco esse mundão todo.",
+                "De repente esse espaço te faz lembrar um pouco da sua infância, um pouco da essência bonita de quem você era. De repente você se vê de novo em segurança.",
+                "E uma presença especial aguarda por você.",
+                "Só pra te esclarecer algumas coisas."
+            ],
+            
+            // Diálogos COM personagem no castelo
+            castleDialogue: [
+                "Oi.... escute. Não pense, apenas me ouça. ",
+                "Guimarães rosa uma vez disse que o essencial é invisível aos olhos, e eu acredito que isso se encaixe perfeitamente aqui. Ele também ressaltou que dias nublados são mais bonitos quando se aproveita a chuva. E isso é de se encaixar aqui. Tem manhã que começa com um cinza inexplicável, e ainda assim você precisa atravessar, sorrir quando dá, responder quando te chamam, existir quando por dentro você só queria pausar. E eu queria esclarecer uma coisa simples: ",
+                "Está tudo bem em não estar bem no dia nublado. Você continua sendo inestimável. É, inestimável é o resumo disso tudo. Até porque o nublado também faz parte do céu, e às vezes o nublado é só o céu escolhendo outro jeito de ser bonito.",
+                "Inestimável porque até os céus tem que se fechar um pouco pro sol não ofuscar o que habita em você, inestimável porque mesmo que as nuances do dia apareçam, continua sendo um teste do divino diante da sua resiliência. Os céus te observam, e eles sabem exatamente aonde te encaminham.",
+                "Talvez os anjos sussurrem nos seus ouvidos e seja difícil escutar, mas saiba que você é tão inestimável quanto esse castleo. Quanto o divino, você é parte de uma obra linda em que as dificuldades vão virar fruto de algo muito maior no futuro.",
+                "E sinto muito pelo dia pouco reluzente que se teve, sinto muito por você ter sido deixada de fora do trono que você merecia. Do bonito castelo do qual você hoje não fez parte.",
+                "Você e toda a sua essência é merecedora do mais bonito e do melhor que existe no mundo, e eu torço e até abriria a mão de tudo só pra que você, no fim do dia, desse aquele enorme sorriso que hoje você resguardou tanto.",
+                "E assim, torço diariamente pra que sua jornada não te faça desistir e não te canse mais do que você já está. Se sinta abraçada e acolhida quando você quiser aqui. E nunca se esqueça do quão inestimável você é."
+            ]
+        };
+
+        // ============================================
+        // ESTADO DO JOGO
+        // ============================================
+        
+        let gameState = {
+            currentScene: 'center',
+            dialogueStep: 0,
+            inDialogue: false,
+            inNarration: false,
+            completedLeft: false,
+            completedRight: false,
+            castleUnlocked: false,
+            inCastle: false,
+            castleNarrationComplete: false,
+            musicPlaying: false,
+            isTyping: false,
+            typingInterval: null,
+            currentText: '',
+            fullText: ''
+        };
+
+        // ============================================
+        // INICIALIZAÇÃO
+        // ============================================
+        
+        function init() {
+            loadScene('center');
+            updateButtons();
+        }
+
+        // ============================================
+        // GERENCIAMENTO DE CENÁRIOS
+        // ============================================
+        
+        function loadScene(sceneName) {
+            const sceneBackground = document.getElementById('scene-background');
+            
+            switch(sceneName) {
+                case 'center':
+                    sceneBackground.src = IMAGES.scenarioCenter;
+                    break;
+                case 'left':
+                    sceneBackground.src = IMAGES.scenarioLeft;
+                    break;
+                case 'right':
+                    sceneBackground.src = IMAGES.scenarioRight;
+                    break;
+                case 'castle':
+                    sceneBackground.src = IMAGES.scenarioCastle;
+                    break;
+            }
+            
+            gameState.currentScene = sceneName;
+            hideTitle();
+        }
+
+        function hideTitle() {
+            const titleScreen = document.getElementById('title-screen');
+            if (titleScreen.style.display !== 'none') {
+                titleScreen.style.opacity = '0';
+                setTimeout(() => {
+                    titleScreen.style.display = 'none';
+                }, 500);
+            }
+        }
+
+        // ============================================
+        // NAVEGAÇÃO
+        // ============================================
+        
+        function goLeft() {
+            if (gameState.inDialogue) return;
+            
+            if (gameState.currentScene === 'center') {
+                loadScene('left');
+                showEncounterMessage();
+            }
+        }
+
+        function goRight() {
+            if (gameState.inDialogue) return;
+            
+            if (gameState.currentScene === 'center') {
+                loadScene('right');
+                showEncounterMessage();
+            }
+        }
+
+        function goForward() {
+            if (gameState.inDialogue) return;
+            
+            if (gameState.currentScene === 'center' && gameState.castleUnlocked) {
+                loadScene('castle');
+                gameState.inCastle = true;
+                startCastleMusic();
+                startCastleNarration();
+            }
+        }
+
+        // ============================================
+        // MENSAGEM DE ENCONTRO
+        // ============================================
+        
+        function showEncounterMessage() {
+            const encounterMsg = document.getElementById('encounter-message');
+            encounterMsg.classList.add('active');
+            
+            // Remove listener antigo se existir
+            document.removeEventListener('click', handleEncounterClick);
+            
+            // Adiciona listener para clique em qualquer lugar
+            document.addEventListener('click', handleEncounterClick);
+        }
+
+        function handleEncounterClick(e) {
+            const encounterMsg = document.getElementById('encounter-message');
+            
+            // Se a mensagem de encontro estiver ativa
+            if (encounterMsg.classList.contains('active')) {
+                encounterMsg.classList.remove('active');
+                
+                // Remove o listener
+                document.removeEventListener('click', handleEncounterClick);
+                
+                // Inicia o diálogo baseado no cenário atual
+                if (gameState.currentScene === 'left') {
+                    startDialogue('left');
+                } else if (gameState.currentScene === 'right') {
+                    startDialogue('right');
+                }
+            }
+        }
+
+        // ============================================
+        // SISTEMA DE DIÁLOGOS
+        // ============================================
+        
+        function startDialogue(side) {
+            gameState.inDialogue = true;
+            gameState.dialogueStep = 0;
+            
+            const dialogueBox = document.getElementById('dialogue-box');
+            const characterImg = document.getElementById('character-img');
+            
+            // Remove classe de narração
+            dialogueBox.classList.remove('narration');
+            dialogueBox.classList.add('active');
+            
+            // Configura imagem do personagem
+            if (side === 'left') {
+                characterImg.src = IMAGES.characterLeft;
+                showDialogueText(DIALOGUES.left[0]);
+            } else if (side === 'right') {
+                characterImg.src = IMAGES.characterRight;
+                showDialogueText(DIALOGUES.right[0]);
+            }
+            
+            updateProgress();
+        }
+
+        function advanceDialogue() {
+            if (!gameState.inDialogue && !gameState.inNarration) return;
+            
+            // Se estiver digitando, completa o texto ao invés de avançar
+            if (gameState.isTyping) {
+                skipTyping();
+                return;
+            }
+            
+            gameState.dialogueStep++;
+            
+            // Narração do castelo
+            if (gameState.inNarration) {
+                const narration = DIALOGUES.castleNarration;
+                
+                if (gameState.dialogueStep < narration.length) {
+                    showDialogueText(narration[gameState.dialogueStep]);
+                } else {
+                    // Terminou narração, inicia diálogo com personagem
+                    endNarration();
+                    startCastleDialogue();
+                }
+                return;
+            }
+            
+            // Diálogos normais
+            if (gameState.currentScene === 'left') {
+                const dialogues = DIALOGUES.left;
+                
+                if (gameState.dialogueStep < dialogues.length) {
+                    showDialogueText(dialogues[gameState.dialogueStep]);
+                } else {
+                    endDialogue('left');
+                }
+            } else if (gameState.currentScene === 'right') {
+                const dialogues = DIALOGUES.right;
+                
+                if (gameState.dialogueStep < dialogues.length) {
+                    showDialogueText(dialogues[gameState.dialogueStep]);
+                } else {
+                    endDialogue('right');
+                }
+            } else if (gameState.currentScene === 'castle' && gameState.castleNarrationComplete) {
+                const dialogues = DIALOGUES.castleDialogue;
+                
+                if (gameState.dialogueStep < dialogues.length) {
+                    showDialogueText(dialogues[gameState.dialogueStep]);
+                } else {
+                    endCastleDialogue();
+                }
+            }
+            
+            updateProgress();
+        }
+
+        function showDialogueText(text) {
+            const dialogueText = document.getElementById('dialogue-text-content');
+            const continueText = document.getElementById('dialogue-continue-text');
+            
+            // Para qualquer digitação anterior
+            if (gameState.typingInterval) {
+                clearInterval(gameState.typingInterval);
+            }
+            
+            gameState.isTyping = true;
+            gameState.fullText = text;
+            gameState.currentText = '';
+            dialogueText.textContent = '';
+            
+            // Reseta o scroll para o topo antes de começar
+            dialogueText.scrollTop = 0;
+            
+            // Muda texto do botão enquanto digita
+            if (continueText) {
+                continueText.textContent = '▼ Clique para pular';
+            }
+            
+            let charIndex = 0;
+            const typingSpeed = 50; // Velocidade MAIS LENTA (50ms por caractere)
+            
+            gameState.typingInterval = setInterval(() => {
+                if (charIndex < gameState.fullText.length) {
+                    gameState.currentText += gameState.fullText[charIndex];
+                    dialogueText.textContent = gameState.currentText;
+                    charIndex++;
+                    
+                    // Scroll automático SUAVE para baixo conforme o texto aparece
+                    dialogueText.scrollTop = dialogueText.scrollHeight;
+                } else {
+                    // Terminou de digitar
+                    clearInterval(gameState.typingInterval);
+                    gameState.isTyping = false;
+                    gameState.typingInterval = null;
+                    
+                    // Garante que está no final
+                    dialogueText.scrollTop = dialogueText.scrollHeight;
+                    
+                    // Volta texto do botão ao normal
+                    if (continueText) {
+                        continueText.textContent = '▼ Clique para continuar';
+                    }
+                }
+            }, typingSpeed);
+        }
+        
+        function skipTyping() {
+            // Se estiver digitando, completa o texto instantaneamente
+            if (gameState.isTyping && gameState.typingInterval) {
+                clearInterval(gameState.typingInterval);
+                gameState.typingInterval = null;
+                gameState.isTyping = false;
+                
+                const dialogueText = document.getElementById('dialogue-text-content');
+                const continueText = document.getElementById('dialogue-continue-text');
+                
+                dialogueText.textContent = gameState.fullText;
+                
+                // Scroll até o final instantaneamente
+                dialogueText.scrollTop = dialogueText.scrollHeight;
+                
+                // Volta texto do botão ao normal
+                if (continueText) {
+                    continueText.textContent = '▼ Clique para continuar';
+                }
+            }
+        }
+
+        function endDialogue(side) {
+            const dialogueBox = document.getElementById('dialogue-box');
+            dialogueBox.classList.remove('active');
+            
+            // Limpa intervalo de digitação se existir
+            if (gameState.typingInterval) {
+                clearInterval(gameState.typingInterval);
+                gameState.typingInterval = null;
+            }
+            
+            gameState.inDialogue = false;
+            gameState.dialogueStep = 0;
+            gameState.isTyping = false;
+            
+            // Marca como completado
+            if (side === 'left') {
+                gameState.completedLeft = true;
+            } else if (side === 'right') {
+                gameState.completedRight = true;
+            }
+            
+            // Volta para o centro
+            setTimeout(() => {
+                loadScene('center');
+                checkCastleUnlock();
+            }, 500);
+        }
+
+        // ============================================
+        // SISTEMA DO CASTELO
+        // ============================================
+        
+        function startCastleMusic() {
+            const music = document.getElementById('castle-music');
+            if (!gameState.musicPlaying) {
+                music.play().catch(e => {
+                    console.log('Música não pôde ser reproduzida automaticamente');
+                });
+                gameState.musicPlaying = true;
+            }
+        }
+
+        function startCastleNarration() {
+            gameState.inNarration = true;
+            gameState.dialogueStep = 0;
+            
+            const dialogueBox = document.getElementById('dialogue-box');
+            dialogueBox.classList.add('narration');
+            dialogueBox.classList.add('active');
+            
+            showDialogueText(DIALOGUES.castleNarration[0]);
+            updateProgress();
+        }
+
+        function endNarration() {
+            gameState.inNarration = false;
+            gameState.castleNarrationComplete = true;
+            gameState.dialogueStep = 0;
+        }
+
+        function startCastleDialogue() {
+            gameState.inDialogue = true;
+            
+            const dialogueBox = document.getElementById('dialogue-box');
+            const characterImg = document.getElementById('character-img');
+            
+            // Remove classe de narração e mostra personagem
+            dialogueBox.classList.remove('narration');
+            characterImg.src = IMAGES.characterCastle;
+            
+            showDialogueText(DIALOGUES.castleDialogue[0]);
+            updateProgress();
+        }
+
+        function endCastleDialogue() {
+            const dialogueBox = document.getElementById('dialogue-box');
+            const scene = document.getElementById('scene');
+            
+            dialogueBox.classList.remove('active');
+            scene.classList.add('fade-out');
+            
+            // Limpa intervalo de digitação se existir
+            if (gameState.typingInterval) {
+                clearInterval(gameState.typingInterval);
+                gameState.typingInterval = null;
+            }
+            
+            gameState.inDialogue = false;
+            gameState.isTyping = false;
+            
+            // Fade out completo
+            setTimeout(() => {
+                showFinalMessage();
+            }, 2000);
+        }
+
+        function showFinalMessage() {
+            const scene = document.getElementById('scene');
+            scene.innerHTML = `
+                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; z-index: 100;">
+                    <div style="font-size: 120px; margin-bottom: 30px; animation: pulse 2s ease-in-out infinite;">💝</div>
+                    <h2 style="color: #FFD700; font-size: 48px; text-shadow: 3px 3px 10px rgba(0,0,0,0.9); animation: pulse 2s ease-in-out infinite;">
+                        Fim da Jornada... ou apenas o começo?
+                    </h2>
+                </div>
+            `;
+            
+            document.getElementById('controls').style.display = 'none';
+            document.getElementById('progress').textContent = '✨ Obrigado por existir.';
+        }
+
+        // ============================================
+        // DESBLOQUEIO DO CASTELO
+        // ============================================
+        
+        function checkCastleUnlock() {
+            if (gameState.completedLeft && gameState.completedRight && !gameState.castleUnlocked) {
+                gameState.castleUnlocked = true;
+                showUnlockMessage();
+                updateButtons();
+            }
+        }
+
+        function showUnlockMessage() {
+            const unlockMsg = document.getElementById('unlock-message');
+            unlockMsg.classList.add('active');
+            
+            setTimeout(() => {
+                unlockMsg.classList.remove('active');
+            }, 3000);
+        }
+
+        // ============================================
+        // ATUALIZAÇÃO DA INTERFACE
+        // ============================================
+        
+        function updateButtons() {
+            const btnLeft = document.getElementById('btn-left');
+            const btnRight = document.getElementById('btn-right');
+            const btnForward = document.getElementById('btn-forward');
+            
+            // Desabilita todos se em diálogo
+            if (gameState.inDialogue || gameState.inNarration) {
+                btnLeft.disabled = true;
+                btnRight.disabled = true;
+                btnForward.disabled = true;
+                return;
+            }
+            
+            // Botões laterais só funcionam no centro
+            btnLeft.disabled = gameState.currentScene !== 'center';
+            btnRight.disabled = gameState.currentScene !== 'center';
+            
+            // Botão central
+            if (gameState.castleUnlocked) {
+                btnForward.disabled = gameState.currentScene !== 'center';
+                btnForward.classList.remove('locked');
+            } else {
+                btnForward.disabled = true;
+                btnForward.classList.add('locked');
+            }
+        }
+
+        function updateProgress() {
+            const progress = document.getElementById('progress');
+            
+            if (gameState.inNarration) {
+                progress.textContent = `Narração ${gameState.dialogueStep + 1}/${DIALOGUES.castleNarration.length}`;
+            } else if (gameState.inDialogue) {
+                if (gameState.currentScene === 'left') {
+                    progress.textContent = `Diálogo Esquerda ${gameState.dialogueStep + 1}/${DIALOGUES.left.length}`;
+                } else if (gameState.currentScene === 'right') {
+                    progress.textContent = `Diálogo Direita ${gameState.dialogueStep + 1}/${DIALOGUES.right.length}`;
+                } else if (gameState.currentScene === 'castle') {
+                    progress.textContent = `Diálogo Castelo ${gameState.dialogueStep + 1}/${DIALOGUES.castleDialogue.length}`;
+                }
+            } else {
+                let completed = [];
+                if (gameState.completedLeft) completed.push('⬅️');
+                if (gameState.completedRight) completed.push('➡️');
+                
+                if (completed.length === 0) {
+                    progress.textContent = 'Explore os cenários!';
+                } else if (completed.length === 2) {
+                    progress.textContent = '✅ Todos completados! Entre no castelo';
+                } else {
+                    progress.textContent = `Completados: ${completed.join(' ')}`;
+                }
+            }
+        }
+
+        // ============================================
+        // ATALHOS DE TECLADO E CLIQUES
+        // ============================================
+        
+        // Clique em qualquer lugar avança o diálogo
+        document.addEventListener('click', (e) => {
+            // Se estiver em diálogo ou narração, avança
+            if (gameState.inDialogue || gameState.inNarration) {
+                // Evita que clique nos botões de navegação avancem o diálogo
+                if (!e.target.closest('.arrow-btn')) {
+                    advanceDialogue();
+                }
+            }
+        });
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') goLeft();
+            if (e.key === 'ArrowRight') goRight();
+            if (e.key === 'ArrowUp') goForward();
+            if (e.key === ' ' || e.key === 'Enter') {
+                if (gameState.inDialogue || gameState.inNarration) {
+                    advanceDialogue();
+                }
+            }
+        });
+
+        // Inicializa o jogo
+        init();
+    </script>
+</body>
+</html>
